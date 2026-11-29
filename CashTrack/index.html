@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cashtrack — Dark Ledger Edition</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131929;
+      --surface-alt: #1b2338;
+      --border: #26314d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #162038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* AUTH SCREEN */
+    .auth-shell {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+
+    .auth-shell h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .auth-shell p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* MAIN DASHBOARD */
+    .dashboard {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .nav-brand h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-pill {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .signout-btn {
+      background: var(--danger-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* KPI BENTO ROW */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, #132a2e 0%, var(--surface) 100%);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .kpi-value.inc { color: var(--accent); }
+    .kpi-value.exp { color: var(--danger); }
+
+    /* TWO-COLUMN WORKSPACE */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .panel-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .live-badge {
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .mode-btn.inc-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mode-btn.exp-active {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #fda4af;
+    }
+
+    /* LEDGER CONTROLS */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .toolbar select {
+      width: auto;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* LEDGER ROWS */
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 15px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
+
+    .row-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cat-tag {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .cat-tag.income {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cat-tag.expense {
+      background: var(--danger-soft);
+      color: #fda4af;
+    }
+
+    .row-meta h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .row-meta span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .row-amt {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .row-amt.income { color: var(--accent); }
+    .row-amt.expense { color: #fda4af; }
+
+    .trash-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .trash-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .empty-box {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="auth-shell">
+    <div class="logo-badge">CLOUD FIRESTORE SYNC</div>
+    <h1>cashtrack</h1>
+    <p>Personal Expense &amp; Cashflow Workspace</p>
+
+    <div class="seg-control">
+      <button type="button" id="tab-login" class="seg-btn active">Sign In</button>
+      <button type="button" id="tab-signup" class="seg-btn">Register</button>
+    </div>
+
+    <div id="auth-error" class="error-banner hidden"></div>
+
+    <form id="auth-form">
+      <div id="name-field" class="field hidden">
+        <label for="auth-name">Your Name</label>
+        <input type="text" id="auth-name" placeholder="e.g. Riya Sharma" />
+      </div>
+
+      <div class="field">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" required placeholder="name@example.com" />
+      </div>
+
+      <div class="field">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" required placeholder="Minimum 6 characters" />
+      </div>
+
+      <button type="submit" id="auth-submit" class="primary-btn">Access Workspace</button>
+    </form>
+  </div>
+
+  <!-- MAIN DASHBOARD VIEW -->
+  <div id="app-view" class="dashboard hidden">
+    <header class="navbar">
+      <div class="nav-brand">
+        <span class="nav-dot"></span>
+        <h2>cashtrack</h2>
+      </div>
+      <div class="nav-user">
+        <span class="user-pill" id="user-label">User</span>
+        <button type="button" id="logout-btn" class="signout-btn">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- TOP KPI SUMMARY CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Net Balance</div>
+        <div class="kpi-value" id="net-balance">₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Inflow</div>
+        <div class="kpi-value inc" id="sum-income">₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Outflow</div>
+        <div class="kpi-value exp" id="sum-expense">₹0.00</div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN MAIN AREA -->
+    <section class="workspace-grid">
+      <!-- LEFT COLUMN: ENTRY FORM -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Record Entry</h3>
+          <span class="live-badge">LIVE DB</span>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" id="btn-inc" class="mode-btn">+ Income</button>
+          <button type="button" id="btn-exp" class="mode-btn exp-active">- Expense</button>
+        </div>
+
+        <form id="entry-form">
+          <div class="field">
+            <label for="entry-title">Description / Title</label>
+            <input type="text" id="entry-title" required placeholder="e.g. Groceries or Stipend" />
+          </div>
+
+          <div class="field">
+            <label for="entry-amount">Amount (₹)</label>
+            <input type="number" id="entry-amount" step="0.01" min="0.01" required placeholder="500" />
+          </div>
+
+          <div class="field">
+            <label for="entry-category">Category</label>
+            <select id="entry-category">
+              <option value="Food">Food</option>
+              <option value="Fuel">Fuel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Salary">Salary</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <button type="submit" class="primary-btn">Save Entry</button>
+        </form>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE LEDGER -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Database Ledger</h3>
+          <span id="entry-count" style="font-size:12px;color:var(--muted);">0 records</span>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="search-box" placeholder="Filter by title or category..." />
+
+          <div class="pill-group">
+            <button type="button" class="filter-pill active" data-type="all">All</button>
+            <button type="button" class="filter-pill" data-type="income">Income</button>
+            <button type="button" class="filter-pill" data-type="expense">Expense</button>
+          </div>
+
+          <select id="sort-box">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+          </select>
+        </div>
+
+        <div id="ledger-list" class="ledger-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAoz9xPi-s6OHno1nHU-a_ExLD4pGo8-Dc",
+      authDomain: "cashtrack-17627.firebaseapp.com",
+      projectId: "cashtrack-17627",
+      storageBucket: "cashtrack-17627.firebasestorage.app",
+      messagingSenderId: "502979846690",
+      appId: "1:502979846690:web:c014d061f67094c59ee07b",
+      measurementId: "G-BRFKPHQP65"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let mode = "login";
+    let entryType = "expense";
+    let activeFilter = "all";
+    let activeUser = null;
+    let records = [];
+    let stopListening = null;
+
+    const authView = document.getElementById("auth-view");
+    const appView = document.getElementById("app-view");
+    const errorBox = document.getElementById("auth-error");
+
+    function setAuthTab(nextMode) {
+      mode = nextMode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("name-field").classList.toggle("hidden", mode === "login");
+      document.getElementById("auth-submit").textContent =
+        mode === "login" ? "Access Workspace" : "Create Account";
+      errorBox.classList.add("hidden");
+    }
+
+    document.getElementById("tab-login").addEventListener("click", () => setAuthTab("login"));
+    document.getElementById("tab-signup").addEventListener("click", () => setAuthTab("signup"));
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+
+      const fullName = document.getElementById("auth-name").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+
+      try {
+        if (mode === "signup") {
+          const result = await createUserWithEmailAndPassword(auth, email, password);
+          if (fullName) {
+            await updateProfile(result.user, { displayName: fullName });
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        errorBox.textContent = err.message || "Unable to authenticate.";
+        errorBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (stopListening) {
+        stopListening();
+        stopListening = null;
+      }
+      await signOut(auth);
+    });
+
+    function switchEntryType(type) {
+      entryType = type;
+      document.getElementById("btn-inc").className =
+        "mode-btn" + (type === "income" ? " inc-active" : "");
+      document.getElementById("btn-exp").className =
+        "mode-btn" + (type === "expense" ? " exp-active" : "");
+    }
+
+    document.getElementById("btn-inc").addEventListener("click", () => switchEntryType("income"));
+    document.getElementById("btn-exp").addEventListener("click", () => switchEntryType("expense"));
+
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.type;
+        document.querySelectorAll(".filter-pill").forEach((el) => {
+          el.classList.toggle("active", el.dataset.type === activeFilter);
+        });
+        renderLedger();
+      });
+    });
+
+    document.getElementById("search-box").addEventListener("input", renderLedger);
+    document.getElementById("sort-box").addEventListener("change", renderLedger);
+
+    function formatINR(value) {
+      return "₹" + Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    document.getElementById("entry-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeUser) return;
+
+      const title = document.getElementById("entry-title").value.trim();
+      const amount = parseFloat(document.getElementById("entry-amount").value);
+      const category = document.getElementById("entry-category").value;
+
+      if (!title || !amount || amount <= 0) return;
+
+      const now = new Date();
+      const dateLabel =
+        now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) +
+        " • " +
+        now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+
+      await addDoc(collection(db, "users", activeUser.uid, "transactions"), {
+        title,
+        category,
+        amount,
+        type: entryType,
+        dateLabel,
+        createdAt: Date.now(),
+        serverTime: serverTimestamp()
+      });
+
+      document.getElementById("entry-title").value = "";
+      document.getElementById("entry-amount").value = "";
+    });
+
+    async function deleteEntry(docId) {
+      if (!activeUser) return;
+      await deleteDoc(doc(db, "users", activeUser.uid, "transactions", docId));
+    }
+
+    function renderLedger() {
+      let totalIn = 0;
+      let totalOut = 0;
+
+      records.forEach((item) => {
+        if (item.type === "income") totalIn += Number(item.amount || 0);
+        else totalOut += Number(item.amount || 0);
+      });
+
+      document.getElementById("net-balance").textContent = formatINR(totalIn - totalOut);
+      document.getElementById("sum-income").textContent = formatINR(totalIn);
+      document.getElementById("sum-expense").textContent = formatINR(totalOut);
+      document.getElementById("entry-count").textContent = `${records.length} record${records.length === 1 ? "" : "s"}`;
+
+      const term = document.getElementById("search-box").value.trim().toLowerCase();
+      const sortOrder = document.getElementById("sort-box").value;
+
+      const visible = records.filter((item) => {
+        const typeOk = activeFilter === "all" || item.type === activeFilter;
+        const textOk =
+          (item.title || "").toLowerCase().includes(term) ||
+          (item.category || "").toLowerCase().includes(term);
+        return typeOk && textOk;
+      });
+
+      visible.sort((a, b) => {
+        if (sortOrder === "newest") return (b.createdAt || 0) - (a.createdAt || 0);
+        if (sortOrder === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+        if (sortOrder === "highest") return (b.amount || 0) - (a.amount || 0);
+        if (sortOrder === "lowest") return (a.amount || 0) - (b.amount || 0);
+        return 0;
+      });
+
+      const listContainer = document.getElementById("ledger-list");
+      if (visible.length === 0) {
+        listContainer.innerHTML = '<div class="empty-box">No records match your view yet. Add an entry on the left to sync with Firestore.</div>';
+        return;
+      }
+
+      listContainer.innerHTML = "";
+      visible.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "ledger-row";
+
+        const main = document.createElement("div");
+        main.className = "row-main";
+
+        const badge = document.createElement("span");
+        badge.className = `cat-tag ${item.type === "income" ? "income" : "expense"}`;
+        badge.textContent = item.category || "Other";
+
+        const meta = document.createElement("div");
+        meta.className = "row-meta";
+
+        const titleEl = document.createElement("h4");
+        titleEl.textContent = item.title || "";
+
+        const dateEl = document.createElement("span");
+        dateEl.textContent = item.dateLabel || "";
+
+        meta.appendChild(titleEl);
+        meta.appendChild(dateEl);
+        main.appendChild(badge);
+        main.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+
+        const amountEl = document.createElement("span");
+        amountEl.className = `row-amt ${item.type === "income" ? "income" : "expense"}`;
+        amountEl.textContent = `${item.type === "income" ? "+" : "-"}${formatINR(item.amount)}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "trash-btn";
+        delBtn.title = "Delete record";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => deleteEntry(item.id));
+
+        actions.appendChild(amountEl);
+        actions.appendChild(delBtn);
+
+        row.appendChild(main);
+        row.appendChild(actions);
+        listContainer.appendChild(row);
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (stopListening) {
+        stopListening();
+        stopListening = null;
+      }
+
+      if (user) {
+        activeUser = user;
+        document.getElementById("user-label").textContent = user.displayName || user.email || "Member";
+        authView.classList.add("hidden");
+        appView.classList.remove("hidden");
+
+        const q = query(
+          collection(db, "users", user.uid, "transactions"),
+          orderBy("createdAt", "desc")
+        );
+
+        stopListening = onSnapshot(q, (snap) => {
+          records = snap.docs.map((docSnap) => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          }));
+          renderLedger();
+        });
+      } else {
+        activeUser = null;
+        records = [];
+        appView.classList.add("hidden");
+        authView.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
